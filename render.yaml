@@ -1,0 +1,24 @@
+# Render Blueprint: Dashboard → New → Blueprint → осы репозиторийді таңдаңыз.
+services:
+  - type: web
+    name: beeline-billing
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: beeline-billing-db
+          property: connectionString
+      - key: BILLING_JWT_SECRET
+        generateValue: true
+      - key: BILLING_SEED_PASSWORD
+        sync: false
+
+databases:
+  - name: beeline-billing-db
+    plan: free
+    databaseName: billing
+    user: billing

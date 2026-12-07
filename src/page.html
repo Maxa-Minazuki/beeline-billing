@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beeline Billing System</title>
+<meta name="description" content="Beeline Kazakhstan үшін биллинг жүйесі: тариф, баланс, шот және төлем — бір жүйеде.">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='12' width='52' height='42' rx='14' fill='%23151517'/%3E%3Crect x='12' y='18' width='40' height='30' rx='9' fill='%23050505'/%3E%3Crect x='20' y='25' width='8' height='12' rx='4' fill='%23FFD400'/%3E%3Crect x='36' y='25' width='8' height='12' rx='4' fill='%23FFD400'/%3E%3Ccircle cx='38' cy='6' r='4' fill='%23FFD400'/%3E%3C/svg%3E">
+<script>
+/* JS работает → включаем анимированную версию. Если что-то сломается, через 7 с сайт откроется сам. */
+document.documentElement.classList.add("js");
+window.__failsafe = setTimeout(function(){ document.documentElement.classList.add("failsafe"); }, 7000);
+</script>
+<style>
+/*FONTS*/
+</style>
+<style>
+:root{
+  --bg:#0a0a0b; --bg2:#111113; --line:rgba(236,230,216,.10); --line2:rgba(236,230,216,.18);
+  --cream:#ECE6D8; --muted:rgba(236,230,216,.5); --y:#FFD400; --red:#FF5A4D; --paper:#EFE9DC;
+  --pad:clamp(18px,3.4vw,56px);
+  --display:"Montserrat",system-ui,sans-serif;
+  --body:"Inter Tight",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+html,body{margin:0;background:var(--bg);color:var(--cream);font-family:var(--body);-webkit-font-smoothing:antialiased}
+html,body{overflow-x:hidden}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+.js body.loading{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;padding:0}
+::selection{background:var(--y);color:#000}
+:focus-visible{outline:2px solid var(--y);outline-offset:3px}
+
+.backdrop{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 55% 60% at 50% 42%,#1d1c19 0%,transparent 70%),radial-gradient(ellipse 80% 50% at 50% 110%,#16150f 0%,transparent 70%),var(--bg)}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.grain{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:grain .9s steps(5) infinite}
+@keyframes grain{0%{background-position:0 0}20%{background-position:-37px 23px}40%{background-position:29px -51px}60%{background-position:-61px -17px}80%{background-position:47px 41px}100%{background-position:0 0}}
+#progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:45;background:var(--y);transform-origin:left;transform:scaleX(0)}
+
+/* ── загрузчик ── */
+#loader{display:none}
+.js #loader{position:fixed;inset:0;z-index:100;background:#050505;display:grid;place-items:center;overflow:hidden;cursor:pointer}
+#introCv{position:absolute;inset:0;width:100%;height:100%}
+.intro-title{position:relative;z-index:2;text-align:center;pointer-events:none;padding:0 var(--pad)}
+.intro-title::before{content:"";position:absolute;left:50%;top:50%;width:150%;height:190%;transform:translate(-50%,-50%);z-index:-1;background:radial-gradient(closest-side,rgba(5,5,5,.72),rgba(5,5,5,.4) 55%,transparent)}
+.it-kick{opacity:0;font:600 clamp(11px,1vw,14px) var(--mono);letter-spacing:.42em;text-transform:uppercase;color:var(--y);margin-bottom:2.4vh;padding-left:.42em}
+.it-name{position:relative;display:inline-block;margin:0;font:900 min(17vw,24vh)/.9 var(--display);letter-spacing:-.045em;color:var(--cream);white-space:nowrap;}
+.it-mask{display:inline-block;overflow:hidden;padding:.08em .05em .03em;vertical-align:bottom}
+.it-name .ch{display:inline-block}
+.it-name .ch>span{display:inline-block;will-change:transform}
+.js .it-name .ch>span{visibility:hidden}
+.it-shine{position:absolute;left:0;top:0;padding:.08em .05em .03em;color:transparent;pointer-events:none;
+  background:linear-gradient(105deg,transparent 38%,rgba(255,250,228,.95) 50%,transparent 62%) 130% 0/260% 100% no-repeat;-webkit-background-clip:text;background-clip:text}
+.it-dot{display:inline-block;width:.16em;height:.16em;border-radius:50%;background:var(--y);margin-left:.06em;box-shadow:0 0 30px rgba(255,212,0,.8)}
+.it-line{display:block;height:2px;margin:2.6vh auto 0;width:min(560px,70vw);background:linear-gradient(90deg,transparent,var(--y),transparent);transform-origin:center}
+.it-sub{opacity:0;display:flex;justify-content:center;gap:clamp(14px,3vw,40px);margin-top:2.2vh;font:400 clamp(10px,.9vw,13px) var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.skip{position:absolute;z-index:3;right:var(--pad);bottom:28px;background:none;border:0;padding:8px 0;font:400 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+@media(max-width:600px){.it-sub{flex-direction:column;gap:8px}}
+
+/* ── курсор ── */
+.cursor{position:fixed;left:0;top:0;z-index:95;pointer-events:none;mix-blend-mode:difference;display:none}
+.cur .cursor{display:block}
+.cursor .dot{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--y)}
+.cursor .ring{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:1px solid rgba(255,255,255,.55);transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),background .35s,border-color .35s}
+.cursor.hover .ring{width:86px;height:86px;margin:-43px 0 0 -43px;background:var(--y);border-color:var(--y)}
+@media (pointer:fine){.cur,.cur body,.cur a,.cur button,.cur input,.cur label{cursor:none}}
+@media (pointer:coarse){.cur .cursor{display:none}}
+
+/* ── навигация ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:22px var(--pad)}
+nav::before{content:"";position:absolute;inset:0 0 -40px;background:linear-gradient(180deg,rgba(10,10,11,.96) 45%,transparent);pointer-events:none;opacity:0;transition:opacity .5s}
+nav.solid::before{opacity:1}
+nav>*{position:relative}
+.logo{display:flex;align-items:baseline;gap:10px;font:900 20px var(--display);letter-spacing:-.03em}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--y);box-shadow:0 0 14px var(--y);align-self:center}
+.logo small{font:400 12px var(--mono);color:var(--muted);letter-spacing:.06em}
+.links{display:flex;gap:clamp(16px,2.6vw,40px);font:500 14px var(--body)}
+.links a{position:relative;overflow:hidden;display:inline-block;height:1.2em;line-height:1.2em}
+.links a span{display:block;transition:transform .5s cubic-bezier(.7,0,.2,1)}
+.links a span::after{content:attr(data-t);display:block;color:var(--y)}
+.links a:hover span{transform:translateY(-1.2em)}
+.menu-btn{display:flex;align-items:center;gap:12px;padding:10px 18px;border:1px solid var(--line);border-radius:99px;font:500 14px var(--body);background:rgba(10,10,11,.4);backdrop-filter:blur(10px)}
+.menu-btn b{display:grid;gap:4px}
+.menu-btn b::before,.menu-btn b::after{content:"";width:16px;height:1.5px;background:var(--cream)}
+@media(max-width:900px){.links{display:none}}
+
+/* ── полноэкранное меню ── */
+#menu{position:fixed;inset:0;z-index:80;background:#0b0b0c;clip-path:inset(0 0 100% 0);display:flex;flex-direction:column;justify-content:center;padding:var(--pad);visibility:hidden}
+#menu .close{position:absolute;top:22px;right:var(--pad);padding:10px 18px;border:1px solid var(--line2);border-radius:99px;font:500 14px var(--body)}
+#menu ol{list-style:none;margin:0;padding:0;counter-reset:m}
+#menu li{counter-increment:m;overflow:hidden;border-bottom:1px solid var(--line)}
+#menu li a{display:flex;align-items:baseline;gap:24px;padding:1.2vh 0;font:900 clamp(30px,5.4vw,78px)/1 var(--display);letter-spacing:-.05em;transition:color .4s,padding .5s var(--ease)}
+#menu li a::before{content:"0" counter(m);font:400 13px var(--mono);letter-spacing:.1em;color:var(--muted)}
+#menu li a:hover{color:var(--y);padding-left:24px}
+
+/* ── общие элементы секций ── */
+.sec{position:relative;z-index:3;padding:20vh var(--pad)}
+.wrap{max-width:min(52vw,880px)}
+.tar-wide{max-width:72vw}
+.label{display:flex;align-items:center;gap:14px;font:400 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4vh}
+.label::before{content:"";width:34px;height:1px;background:var(--y)}
+.h2{font:900 clamp(36px,5vw,84px)/.94 var(--display);letter-spacing:-.05em;margin:0 0 3vh}
+.h2 .y,.y{color:var(--y)}
+.lead{font:400 clamp(16px,1.2vw,19px)/1.55 var(--body);color:var(--muted);max-width:34em;margin:0}
+.lead b{color:var(--cream);font-weight:500}
+.glass{background:rgba(18,18,20,.55);border:1px solid var(--line);border-radius:28px;backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2)}
+@media(max-width:900px){
+  .wrap,.tar-wide{max-width:none}
+  .sec{padding:14vh var(--pad)}
+}
+
+/* ── герой ── */
+.hero{position:relative;z-index:auto;height:100vh;height:100svh;min-height:560px}
+.mega{position:absolute;margin:0;left:0;right:0;top:44%;transform:translateY(-50%);z-index:1;text-align:center;
+  font:900 18vw/.82 var(--display);letter-spacing:-.055em;color:var(--cream);white-space:nowrap;user-select:none}
+.mega .line{display:block;overflow:hidden;padding-bottom:.04em}
+.mega .line>span{display:inline-block}
+.js .mega .line>span{transform:translateY(110%)}
+.hero-meta{position:absolute;top:86px;left:var(--pad);right:var(--pad);z-index:3;display:flex;justify-content:space-between;
+  font:400 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.hero-meta b{color:var(--y);font-weight:600}
+.poke{color:var(--cream);animation:poke 2.4s ease-in-out infinite}
+@keyframes poke{0%,100%{opacity:.35}50%{opacity:.9}}
+.hero-bottom{position:absolute;left:var(--pad);right:var(--pad);bottom:76px;z-index:3;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.tagline{font:500 clamp(22px,2.3vw,36px)/1.08 var(--body);letter-spacing:-.03em;max-width:13em;margin:0 0 22px}
+.tagline em{font-style:normal;color:var(--y)}
+.cta{display:inline-flex;align-items:center;gap:14px;padding:16px 16px 16px 26px;border-radius:99px;background:var(--cream);color:#0a0a0b;font:600 15px var(--body);will-change:transform}
+.cta .arr{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#0a0a0b;color:var(--y);transition:transform .5s var(--ease)}
+.cta:hover .arr{transform:rotate(-45deg)}
+.cta.y{background:var(--y)}
+.stats{display:grid;gap:10px;min-width:220px}
+.stat{display:flex;justify-content:space-between;gap:28px;padding-bottom:10px;border-bottom:1px solid var(--line);font:400 12px var(--mono);letter-spacing:.06em;color:var(--muted)}
+.stat b{color:var(--cream);font-weight:600}
+.stat:first-child b{color:var(--y)}
+.js .reveal{opacity:0;transform:translateY(24px)}
+.marquee{position:absolute;left:0;right:0;bottom:0;z-index:3;height:46px;border-top:1px solid var(--line);overflow:hidden;display:flex;align-items:center}
+.marquee .track{display:flex;flex-shrink:0;white-space:nowrap;animation:mq 38s linear infinite;font:400 12px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.marquee .track span{padding:0 22px}
+.marquee .track span.y{color:var(--y)}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media(max-width:900px){
+  .hero-bottom{bottom:62px}
+  .stats,.hero-meta span:first-child{display:none}
+  .hero-meta{justify-content:center}
+  .hero .mega{top:31%}
+}
+
+/* ── 01 жоба туралы ── */
+.statement{font:500 clamp(30px,4vw,68px)/1.06 var(--body);letter-spacing:-.035em;margin:0 0 12vh}
+.js .statement .w{opacity:.13}
+.statement .w.y{color:var(--y)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:0 40px;margin-bottom:14vh}
+.step{padding:26px 0 30px;border-top:1px solid var(--line2)}
+.step i{font:600 12px var(--mono);font-style:normal;color:var(--y);letter-spacing:.1em}
+.step h3{font:600 clamp(20px,1.7vw,28px)/1.1 var(--display);letter-spacing:-.03em;margin:14px 0 8px}
+.step p{margin:0;color:var(--muted);font-size:15px}
+.why h3{font:400 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 3vh}
+.probs{list-style:none;margin:0;padding:0}
+.probs li{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:18px 0;border-bottom:1px solid var(--line);font:500 clamp(20px,2vw,32px)/1.15 var(--body);letter-spacing:-.025em;transition:color .6s}
+.probs li small{font:400 13px var(--mono);color:var(--muted);letter-spacing:.04em;text-align:right}
+.probs li .t{position:relative}
+.probs li .t::after{content:"";position:absolute;left:-4px;right:-4px;top:55%;height:3px;background:var(--y);transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease)}
+.probs li.done{color:var(--muted)}
+.probs li.done .t::after{transform:scaleX(1)}
+.probs li.sol{color:var(--cream);border-bottom:0}
+.probs li.sol .t{color:var(--y)}
+.probs li.sol .t::after{display:none}
+@media(max-width:600px){.steps{grid-template-columns:1fr}.probs li{flex-direction:column;gap:6px}.probs li small{text-align:left}}
+
+/* ── 02 тарифтер ── */
+.tar-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-bottom:7vh}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{position:relative;display:flex;flex-direction:column;min-height:460px;padding:30px;overflow:hidden;transition:transform .7s var(--ease),border-color .5s}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(255,212,0,.13),transparent 60%);opacity:0;transition:opacity .5s;pointer-events:none}
+.card:hover{transform:translateY(-12px);border-color:rgba(255,212,0,.55)}
+.card:hover::before{opacity:1}
+.card .top{display:flex;justify-content:space-between;align-items:center;font:400 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.card .badge{padding:6px 12px;border-radius:99px;background:var(--y);color:#000;font-weight:600;letter-spacing:.06em}
+.card .name{font:600 clamp(26px,2.2vw,36px)/1 var(--display);letter-spacing:-.04em;margin:42px 0 8px;min-height:2em}
+.card .sub{color:var(--muted);font-size:15px}
+.card .price{margin-top:auto;padding-top:40px;font:900 clamp(46px,4.4vw,74px)/.9 var(--display);letter-spacing:-.05em}
+.card .price small{display:block;margin-top:12px;font:400 13px var(--mono);letter-spacing:.04em;color:var(--muted)}
+.card ul{list-style:none;margin:26px 0 0;padding:0;border-top:1px solid var(--line)}
+.card li{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font:400 14px var(--mono)}
+.card li b{color:var(--cream);font-weight:600}
+.card li span{color:var(--muted)}
+.card.pro{border-color:rgba(255,212,0,.4);background:linear-gradient(165deg,rgba(255,212,0,.16),rgba(18,18,20,.6) 46%)}
+.card.pro .price{color:var(--y)}
+.over{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.over div{flex:1 1 220px;display:flex;justify-content:space-between;gap:20px;padding:18px 22px;border-radius:18px;border:1px solid var(--line);font:400 13px var(--mono);color:var(--muted)}
+.over b{color:var(--cream);font-weight:600}
+@media(max-width:900px){.cards{grid-template-columns:1fr}.card{min-height:0}.tar-head{flex-direction:column;align-items:flex-start}}
+
+/* ── 03 шот (закреплённая секция) ── */
+.invoice{height:100vh;height:100svh;display:flex;align-items:center;padding-top:0;padding-bottom:0}
+.inv-grid{display:grid;grid-template-columns:1fr minmax(300px,420px);gap:56px;align-items:center}
+.inv-grid .h2{font-size:clamp(32px,3.6vw,60px)}
+.inv-hint{margin-top:4vh;font:400 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.inv-hint b{color:var(--y);font-weight:600}
+.inv-bar{margin-top:14px;height:2px;width:220px;background:var(--line2)}
+.inv-bar i{display:block;height:100%;background:var(--y);transform-origin:left;transform:scaleX(0)}
+.receipt{position:relative;background:var(--paper);color:#141414;border-radius:6px 6px 0 0;padding:28px 28px 22px;font:400 13px/1.4 var(--mono);box-shadow:0 40px 80px -30px rgba(0,0,0,.8);transform:rotate(-1.2deg)}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:10px;
+  background:linear-gradient(135deg,var(--paper) 33%,transparent 33%) 0 0/14px 10px,linear-gradient(225deg,var(--paper) 33%,transparent 33%) 0 0/14px 10px}
+.receipt .rh{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1.5px dashed #14141455}
+.receipt .rh b{font:900 18px var(--display);letter-spacing:-.04em}
+.receipt .meta{padding:14px 0;border-bottom:1.5px dashed #14141455;color:#555;display:grid;gap:3px}
+.receipt .meta span{display:flex;justify-content:space-between}
+.receipt .meta b{color:#141414;font-weight:600}
+.receipt .ln{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #1414141a;transition:opacity .5s,transform .6s var(--ease)}
+.js .receipt .ln{opacity:.18;transform:translateX(-8px)}
+.js .receipt .ln.on{opacity:1;transform:none}
+.receipt .ln small{display:block;color:#777;font-size:11px}
+.receipt .ln b{white-space:nowrap}
+.receipt .tot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:12px 14px;border-radius:10px;background:#141414;color:var(--cream);transition:background .5s,color .5s}
+.receipt .tot.on{background:var(--y);color:#000}
+.receipt .tot b{font:900 26px var(--display);letter-spacing:-.04em}
+.receipt .bal{display:flex;justify-content:space-between;margin-top:12px;padding:6px 2px;transition:opacity .5s}
+.js .receipt .bal{opacity:.18}
+.receipt .bal.on{opacity:1}
+.receipt .bal s{color:#999}
+.stamp{position:absolute;right:22px;top:110px;padding:8px 16px;border:3px solid #141414;border-radius:10px;font:900 20px var(--display);letter-spacing:-.02em;color:#141414;background:var(--y);transform:rotate(-14deg);transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.js .stamp{transform:rotate(-14deg) scale(1.7);opacity:0}
+.js .stamp.on{opacity:1;transform:rotate(-14deg) scale(1)}
+@media(max-width:900px){.inv-grid{grid-template-columns:1fr;gap:26px}.inv-grid .lead{display:none}.receipt{padding:20px 18px 16px;font-size:12px}.receipt .ln{padding:8px 0}}
+
+/* ── 04 демо ── */
+.demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6vh}
+.panel{padding:28px}
+.panel h4{font:400 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 22px}
+.ctl{margin-bottom:24px}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;font:400 13px var(--mono);color:var(--muted)}
+.ctl .row b{color:var(--cream);font-weight:600}
+.txt{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line2);background:rgba(0,0,0,.35);font:500 16px var(--body);outline:none;transition:border-color .3s}
+.txt:focus{border-color:var(--y)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;border-radius:16px;border:1px solid var(--line2);background:rgba(0,0,0,.35)}
+.seg button{padding:11px 6px;border-radius:12px;font:600 14px var(--body);color:var(--muted);transition:background .35s,color .35s}
+.seg button.on{background:var(--y);color:#000}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(90deg,var(--y) var(--p,50%),rgba(236,230,216,.15) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8.5px;border-radius:50%;background:var(--y);box-shadow:0 0 0 6px rgba(255,212,0,.16);transition:box-shadow .3s}
+input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 10px rgba(255,212,0,.22)}
+input[type=range]::-moz-range-track{height:3px;background:rgba(236,230,216,.15);border-radius:3px}
+input[type=range]::-moz-range-progress{height:3px;background:var(--y);border-radius:3px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--y)}
+.tog{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line2);background:rgba(0,0,0,.35);font:500 15px var(--body);text-align:left}
+.tog small{display:block;font:400 12px var(--mono);color:var(--muted)}
+.tog i{position:relative;width:44px;height:24px;border-radius:99px;background:rgba(236,230,216,.15);transition:background .3s;flex-shrink:0}
+.tog i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--cream);transition:transform .4s var(--ease)}
+.tog.on i{background:var(--y)}
+.tog.on i::after{transform:translateX(20px);background:#000}
+.rings{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.ring{position:relative;aspect-ratio:1;max-width:170px;width:100%;justify-self:center}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8;stroke-linecap:round}
+.ring .bg{stroke:rgba(236,230,216,.1)}
+.ring .fg{stroke:var(--y);transition:stroke-dashoffset .8s var(--ease),stroke .4s}
+.ring.over .fg{stroke:var(--red)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring .c b{font:900 clamp(22px,2vw,30px)/1 var(--display);letter-spacing:-.04em}
+.ring .c small{font:400 11px var(--mono);color:var(--muted);margin-top:6px}
+.ring.over .c b{color:var(--red)}
+.bill{border-top:1px solid var(--line)}
+.bill div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font:400 13px var(--mono);color:var(--muted)}
+.bill div{gap:12px}
+.bill div b{color:var(--cream);font-weight:600;white-space:nowrap}
+.bill div.z{opacity:.35}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 6px}
+.total span{font:400 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.total b{font:900 clamp(34px,3vw,48px)/1 var(--display);letter-spacing:-.05em;color:var(--y)}
+.balrow{display:flex;justify-content:space-between;align-items:center;font:400 13px var(--mono);color:var(--muted);margin-bottom:18px}
+.status{padding:5px 12px;border-radius:99px;font:600 12px var(--mono);background:rgba(255,90,77,.15);color:var(--red)}
+.status.ok{background:rgba(255,212,0,.15);color:var(--y)}
+.actions{display:flex;gap:10px}
+.actions .cta{flex:1;justify-content:space-between}
+.ghost{padding:0 20px;border-radius:99px;border:1px solid var(--line2);font:500 14px var(--body)}
+.msg{min-height:22px;margin-top:14px;font:400 13px var(--mono)}
+.msg.ok{color:var(--y)}
+.msg.err{color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ghost.wide{width:100%;height:50px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;border-radius:14px;transition:border-color .3s,background .3s}
+.ghost.wide:hover{border-color:var(--y)}
+.ghost.wide small{font:400 12px var(--mono);color:var(--muted)}
+.hist{margin-top:16px;padding:24px 28px;overflow-x:auto}
+.hist-h{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.hist-h .fn{display:flex;align-items:center;gap:10px;font:400 13px var(--mono);color:var(--y)}
+.hist-h .fn::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--y);box-shadow:0 0 10px var(--y)}
+.hist-h small{font:400 12px var(--mono);color:var(--muted)}
+.hist table{width:100%;border-collapse:collapse;font:400 13px var(--mono);min-width:460px}
+.hist th{text-align:left;font-weight:400;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line2)}
+.hist td{padding:10px;border-bottom:1px solid var(--line)}
+.hist td.ok{color:var(--y)}
+.hist td.no{color:var(--red)}
+.hist tr.empty td{color:var(--muted);text-align:center;padding:18px}
+.hist tbody tr.new{animation:rowIn .8s var(--ease)}
+@keyframes rowIn{from{background:rgba(255,212,0,.18);transform:translateY(-6px);opacity:0}to{background:transparent;transform:none;opacity:1}}
+.errs .err.tap{border-color:rgba(255,90,77,.6)}
+.errs .err.tap .term{opacity:1;transform:none}
+.card.tap{border-color:rgba(255,212,0,.55)}
+@media(max-width:1100px){.demo-grid{grid-template-columns:1fr}}
+
+/* ── 05 жүйе ── */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6vh 0 8vh}
+.node{padding:16px 20px;border-radius:18px;border:1px solid var(--line2);background:rgba(18,18,20,.6)}
+.node b{display:block;font:600 16px var(--mono);color:var(--cream)}
+.node small{font:400 12px var(--mono);color:var(--muted)}
+.node.y{background:var(--y);border-color:var(--y)}
+.node.y b,.node.y small{color:#000}
+.arrow{width:38px;height:2px;background:repeating-linear-gradient(90deg,var(--y) 0 6px,transparent 6px 12px);background-size:24px 2px;animation:dash .8s linear infinite}
+@keyframes dash{to{background-position:24px 0}}
+.sub-h{font:400 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 24px}
+.classes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9vh}
+.classes span{padding:9px 14px;border-radius:99px;border:1px solid var(--line2);font:400 13px var(--mono);transition:background .3s,color .3s,border-color .3s}
+.classes span:hover{background:var(--y);color:#000;border-color:var(--y)}
+.oop{list-style:none;margin:0 0 9vh;padding:0;counter-reset:o}
+.oop li{counter-increment:o;display:grid;grid-template-columns:70px 1fr auto;align-items:baseline;gap:14px;padding:22px 0;border-bottom:1px solid var(--line)}
+.oop li::before{content:"0" counter(o);font:600 13px var(--mono);color:var(--y)}
+.oop li b{font:600 clamp(20px,1.9vw,30px)/1.1 var(--display);letter-spacing:-.03em}
+.oop li code{font:400 13px var(--mono);color:var(--muted);text-align:right}
+.files{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.file{padding:22px;font:400 13px/1.7 var(--mono)}
+.file .fn{display:flex;align-items:center;gap:10px;color:var(--y);margin-bottom:12px}
+.file .fn::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--y);box-shadow:0 0 10px var(--y)}
+.file p{margin:0;color:var(--muted);word-break:break-word}
+.note{margin-top:22px;font:400 14px var(--body);color:var(--muted)}
+.note b{color:var(--y);font-weight:500}
+@media(max-width:700px){.files{grid-template-columns:1fr}.oop li{grid-template-columns:44px 1fr}.oop li code{grid-column:2;text-align:left}}
+
+/* ── 06 қателер ── */
+.errs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6vh}
+.errs .err{position:relative;padding:26px;min-height:200px;display:flex;flex-direction:column;transition:border-color .4s,transform .6s var(--ease)}
+.errs .err:hover{border-color:rgba(255,90,77,.6);transform:translateY(-6px)}
+.errs .err i{font:600 12px var(--mono);font-style:normal;color:var(--muted)}
+.errs .err h3{font:600 clamp(19px,1.6vw,25px)/1.15 var(--display);letter-spacing:-.03em;margin:14px 0 8px}
+.errs .err p{margin:0;color:var(--muted);font-size:15px}
+.errs .err .term{margin-top:auto;padding-top:18px;font:400 12px var(--mono);color:var(--red);opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s}
+.errs .err:hover .term{opacity:1;transform:none}
+.errs .err .term::before{content:"> "}
+@media(max-width:700px){.errs{grid-template-columns:1fr}.err .term{opacity:1;transform:none}}
+
+/* ── 07 горизонтальная лента ── */
+.htech{position:relative;z-index:3;padding-top:160px}
+.js .htech{height:100vh;height:100svh;overflow:hidden;padding-top:0}
+.htech .label{position:absolute;top:110px;left:var(--pad)}
+.htrack{display:flex;flex-wrap:wrap;align-items:center;gap:0;padding-left:var(--pad)}
+.js .htrack{flex-wrap:nowrap;height:100%;will-change:transform}
+.hp{flex:0 0 auto;width:clamp(280px,30vw,460px);height:58vh;display:flex;flex-direction:column;justify-content:space-between;padding:34px;border-left:1px solid var(--line2)}
+.hp i{font:600 13px var(--mono);font-style:normal;color:var(--y)}
+.hp h3{font:900 clamp(34px,3.6vw,60px)/.95 var(--display);letter-spacing:-.05em;margin:0}
+.hp p{margin:0;color:var(--muted);font:400 14px var(--mono)}
+.hp.big{width:auto;padding-right:6vw;justify-content:center;border:0}
+.hp.big h3{font-size:clamp(70px,12vw,200px);color:var(--y)}
+.hp.big p{margin-top:2vh}
+.hp.fut h3{color:var(--cream)}
+.hp.fut{background:linear-gradient(180deg,rgba(255,212,0,.06),transparent)}
+.hp.end{width:20vw;border:0}
+
+/* ── 08 қорытынды ── */
+.wins{list-style:none;margin:0 0 14vh;padding:0}
+.wins li{display:flex;justify-content:space-between;align-items:baseline;gap:20px;border-bottom:1px solid var(--line);padding:2vh 0}
+.wins b{font:900 clamp(40px,6.4vw,110px)/.95 var(--display);letter-spacing:-.055em}
+.wins li:nth-child(2n) b{color:var(--y)}
+.wins span{font:400 13px var(--mono);color:var(--muted);text-align:right;max-width:18em}
+.big-q{font:500 clamp(28px,3.6vw,60px)/1.08 var(--body);letter-spacing:-.035em;margin:0}
+.big-q em{font-style:normal;color:var(--y)}
+@media(max-width:700px){.wins li{flex-direction:column;gap:6px}.wins span{text-align:left}}
+
+.finale{position:relative;height:100vh;height:100svh;min-height:560px}
+.finale .mega{color:var(--cream)}
+.fin-bottom{position:absolute;left:var(--pad);right:var(--pad);bottom:76px;z-index:3;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+footer{position:absolute;left:0;right:0;bottom:0;z-index:3;height:46px;padding:0 var(--pad);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font:400 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+footer b{color:var(--y);font-weight:600}
+@media(max-width:900px){.finale .mega{top:31%}.fin-bottom{bottom:62px}footer span:last-child{display:none}}
+
+@media (prefers-reduced-motion:reduce){.grain,.marquee .track,.arrow{animation:none}}
+/* лёгкий режим для телефонов: меньше размытия, без анимированного зерна */
+@media(max-width:900px){.grain{animation:none}.glass{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}}
+
+/* статичный робот — если 3D не запустилось или JS выключен */
+/* ── аккаунт: кнопка в шапке ── */
+.nav-r{display:flex;align-items:center;gap:10px}
+.acc-btn{display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:99px;background:var(--y);color:#000;font:600 14px var(--body);max-width:180px;transition:transform .4s var(--ease),background .3s}
+.acc-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-btn i{display:none;width:8px;height:8px;border-radius:50%;background:#000;flex-shrink:0}
+.acc-btn.in{background:rgba(10,10,11,.4);color:var(--cream);border:1px solid rgba(255,212,0,.4);backdrop-filter:blur(10px)}
+.acc-btn.in i{display:block;background:var(--y);box-shadow:0 0 10px var(--y)}
+.acc-btn:hover{transform:translateY(-2px)}
+.js .acc-btn{opacity:0;pointer-events:none}
+.acc-ready .acc-btn{opacity:1;pointer-events:auto;transition:opacity .6s,transform .4s var(--ease),background .3s}
+#menu a.y{color:var(--y)}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ghost.pill{display:inline-flex;align-items:center;height:56px;padding:0 24px;background:rgba(10,10,11,.45);backdrop-filter:blur(10px);transition:border-color .3s,color .3s}
+.ghost.pill:hover{border-color:var(--y);color:var(--y)}
+.ghost.sm{height:40px;padding:0 16px;font-size:13px;transition:border-color .3s,color .3s}
+.ghost.sm:hover{border-color:var(--y);color:var(--y)}
+button.busy{opacity:.6;cursor:progress}
+button:disabled{cursor:default}
+.cta.wide{width:100%;justify-content:space-between}
+.cta i.arr{font-style:normal}
+
+/* ── окно входа ── */
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px}
+.modal[hidden]{display:none}
+.modal-bg{position:absolute;inset:0;background:rgba(5,5,6,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.modal-card{position:relative;width:min(440px,100%);max-height:calc(100svh - 40px);overflow:auto;padding:34px 30px 24px;background:rgba(16,16,18,.92)}
+.modal-card .x{position:absolute;right:18px;top:16px;width:36px;height:36px;border-radius:50%;color:var(--muted);transition:color .3s,background .3s}
+.modal-card .x:hover{color:var(--cream);background:rgba(255,255,255,.06)}
+.tabs{display:inline-grid;grid-auto-flow:column;gap:4px;padding:4px;border-radius:99px;border:1px solid var(--line2);background:rgba(0,0,0,.35)}
+.tabs button{padding:9px 18px;border-radius:99px;font:600 13px var(--body);color:var(--muted);transition:background .35s,color .35s}
+.tabs button.on{background:var(--cream);color:#0a0a0b}
+.tabs.sm button{padding:7px 14px;font-size:12px}
+.modal-card h3{font:900 34px/1 var(--display);letter-spacing:-.04em;margin:24px 0 6px}
+.modal-card .sub{margin:0 0 22px;color:var(--muted);font-size:14px}
+.fld{display:block;margin-bottom:14px}
+.fld>span:first-child{display:block;margin-bottom:7px;font:400 12px var(--mono);letter-spacing:.06em;color:var(--muted)}
+.txt.bad{border-color:var(--red)}
+.pw{position:relative;display:block}
+.pw .txt{padding-right:92px}
+.pw .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:6px 10px;border-radius:10px;font:400 12px var(--mono);color:var(--muted)}
+.pw .eye:hover{color:var(--y)}
+.reg-only{display:none}
+.modal.reg .reg-only{display:block}
+.hint{margin:-4px 0 6px;font:400 12px var(--mono);color:var(--muted)}
+#authMsg{min-height:0;margin:0 0 12px}
+#authMsg:empty{margin:0}
+.demo-fill{display:block;width:100%;margin-top:14px;padding:12px 14px;border-radius:14px;border:1px dashed rgba(255,212,0,.35);font:400 12px var(--mono);color:var(--muted);text-align:left;transition:border-color .3s,color .3s}
+.demo-fill b{display:block;color:var(--y);font-weight:600;margin-bottom:3px}
+.demo-fill:hover{border-color:var(--y);color:var(--cream)}
+.mode-note{margin:14px 0 0;font:400 11px var(--mono);color:var(--muted);text-align:center}
+
+/* ── личный кабинет ── */
+#cab{position:fixed;inset:0;z-index:42;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(ellipse 60% 50% at 78% 40%,#1a1913 0%,transparent 70%),#0a0a0b;clip-path:inset(0 0 0 0)}
+#cab[hidden]{display:none}
+.cab-open #gl{z-index:43}
+.cab-open .bot-dock{z-index:43}
+.cab-open nav{visibility:hidden}
+.cab-top{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:18px var(--pad);background:linear-gradient(#0a0a0b 60%,rgba(10,10,11,0))}
+.cab-actions{display:flex;gap:8px}
+.cab-wrap{position:relative;z-index:1;width:min(62vw,1040px);padding:2vh var(--pad) 12vh}
+.cab-hello .h2{margin-bottom:12px}
+.cab-meta{display:flex;flex-wrap:wrap;gap:8px;margin:0;font:400 13px var(--mono);color:var(--muted)}
+.cab-meta i{font-style:normal;opacity:.5}
+.alert{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:1px solid rgba(255,90,77,.4);background:rgba(255,90,77,.08);color:#ffb3ab;font-size:14px}
+.cab-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:5vh}
+.cab-grid>*{min-width:0}
+.c-hist{grid-column:1/-1;padding:24px 28px}
+.big{font:900 clamp(40px,4vw,64px)/1 var(--display);letter-spacing:-.05em;margin-bottom:22px;transition:color .4s}
+.big.neg{color:#ffb3ab}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:9px 14px;border-radius:99px;border:1px solid var(--line2);font:600 13px var(--mono);transition:border-color .3s,color .3s,background .3s}
+.chips button:hover{border-color:var(--y);color:var(--y)}
+.chips button:active{background:rgba(255,212,0,.12)}
+.row-in{display:flex;gap:8px;margin-top:14px}
+.row-in .txt{flex:1;min-width:0}
+.row-in .cta{padding:14px 22px}
+.sim{margin-top:6px;padding-top:16px;border-top:1px solid var(--line)}
+.sim>span{display:block;margin-bottom:10px;font:400 12px var(--mono);color:var(--muted)}
+.c-bill .cta.wide{margin-top:16px}
+.tar-list{display:grid;gap:8px;margin-bottom:12px}
+.tar-opt{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 16px;border-radius:14px;border:1px solid var(--line2);text-align:left;transition:border-color .3s,background .3s}
+.tar-opt:hover:not(:disabled){border-color:var(--y)}
+.tar-opt.on{border-color:var(--y);background:rgba(255,212,0,.07)}
+.tar-opt .tn{font:600 16px var(--display)}
+.tar-opt .tp{font:600 14px var(--mono);text-align:right}
+.tar-opt .tm{font:400 12px var(--mono);color:var(--muted)}
+.tar-opt .ts{font:400 12px var(--mono);color:var(--y);text-align:right}
+.tbl{overflow-x:auto}
+.tbl table{width:100%;border-collapse:collapse;font:400 13px var(--mono);min-width:520px}
+.tbl th{text-align:left;font-weight:400;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line2)}
+.tbl td{padding:11px 10px;border-bottom:1px solid var(--line)}
+.tbl td.ok{color:var(--y)}
+.tbl td.no{color:var(--red)}
+.tbl tr.empty td{color:var(--muted);text-align:center;padding:22px}
+.mini{padding:6px 12px;border-radius:99px;background:var(--y);color:#000;font:600 12px var(--body)}
+#toast{position:fixed;left:50%;bottom:28px;z-index:70;width:max-content;max-width:min(92vw,520px);padding:14px 20px;border-radius:16px;background:rgba(18,18,20,.94);border:1px solid var(--line2);font:500 14px var(--body);box-shadow:0 20px 50px rgba(0,0,0,.5);
+  transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:transform .5s var(--ease),opacity .4s}
+#toast.show{transform:translate(-50%,0);opacity:1}
+#toast.t-ok{border-color:rgba(255,212,0,.45)}
+#toast.t-err{border-color:rgba(255,90,77,.6);color:#ffc2bb}
+@media(max-width:900px){
+  .cab-wrap{width:auto;padding-bottom:160px}
+  .cab-grid{grid-template-columns:1fr}
+  .acc-btn{padding:9px 14px;max-width:130px}
+  .cab-top{padding:14px var(--pad)}
+  .ghost.pill{height:52px;padding:0 20px}
+  .modal-card{padding:28px 20px 20px}
+  #toast{bottom:150px}
+}
+
+/* ── 10/10: құпия сұрақ, қалпына келтіру, аватар, кеңес, диаграмма, чек, баптаулар ── */
+.link-btn{display:block;margin:12px auto 0;padding:6px 8px;font:400 12px var(--mono);color:var(--muted);text-decoration:underline;text-underline-offset:3px;transition:color .3s}
+.link-btn:hover{color:var(--y)}
+.modal.reg #forgotBtn{display:none}
+.forgot-only{display:none}
+.modal.forgot .forgot-only{display:block}
+.modal.forgot #authForm,.modal.forgot .tabs,.modal.forgot #demoFill,.modal.forgot #forgotBtn{display:none}
+.fg-q{margin:4px 0 14px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,212,0,.3);background:rgba(255,212,0,.05)}
+.fg-q small{display:block;font:400 11px var(--mono);color:var(--muted);margin-bottom:4px}
+.fg-q b{font:600 15px var(--body)}
+#fgMsg{margin:0 0 12px}#fgMsg:empty{margin:0}
+.secq summary{cursor:pointer;font:400 12px var(--mono);color:var(--y);padding:4px 0;list-style:none}
+.secq summary::-webkit-details-marker{display:none}
+.secq summary small{color:var(--muted)}
+.secq[open] summary{margin-bottom:8px}
+.secq .txt+.txt{margin-top:8px}
+select.txt{appearance:none;background:rgba(0,0,0,.35) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ECE6D8' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 16px center;padding-right:40px;color:var(--cream)}
+select.txt option{background:#141416;color:var(--cream)}
+.snd-tog .snd-ic{position:relative;display:inline-block;width:16px;height:14px;vertical-align:-2px}
+.snd-tog .snd-ic::before{content:"";position:absolute;left:0;top:4px;width:5px;height:6px;background:currentColor;box-shadow:3px 0 0 0 currentColor;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.snd-tog .snd-ic::after{content:"";position:absolute;left:9px;top:1px;width:6px;height:12px;border:2px solid currentColor;border-left:0;border-radius:0 12px 12px 0;opacity:.3;transition:opacity .3s}
+.snd-tog.on .snd-ic::after{opacity:1}
+.snd-tog .snd-l{margin-left:8px}
+.ghost.sm.snd-tog.on{border-color:var(--y);color:var(--y)}
+.nav-snd{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:rgba(10,10,11,.4);backdrop-filter:blur(10px);color:var(--muted);transition:color .3s,border-color .3s;opacity:0;pointer-events:none}
+.acc-ready .nav-snd{opacity:1;pointer-events:auto}
+.nav-snd.on{color:var(--y);border-color:rgba(255,212,0,.5)}
+.hello-row{display:flex;align-items:center;gap:18px;margin-bottom:12px}
+.hello-row .h2{margin:0}
+.ava{--ac:#FFD400;flex-shrink:0;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.45),transparent 55%),var(--ac);color:#0a0a0b;font:900 28px var(--display);box-shadow:0 0 0 4px rgba(10,10,11,1),0 0 0 5px var(--ac),0 10px 30px -8px var(--ac);transition:transform .4s var(--ease)}
+.ava:hover{transform:scale(1.06) rotate(-4deg)}
+.tip{display:flex;align-items:center;gap:16px;margin:18px 0 0;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,212,0,.28);background:linear-gradient(100deg,rgba(255,212,0,.08),rgba(255,212,0,.02))}
+.tip[hidden]{display:none}
+.tip-ic{position:relative;flex-shrink:0;display:flex;gap:6px;justify-content:center;align-items:center;width:44px;height:34px;border-radius:10px;background:#0f0f10;border:1px solid rgba(255,212,0,.4)}
+.tip-ic b{width:7px;height:7px;border-radius:50%;background:var(--y);box-shadow:0 0 8px var(--y);animation:blink 4s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.tip-t{flex:1;min-width:0}
+.tip-t small{display:block;font:400 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--y);margin-bottom:3px}
+.tip-t p{margin:0;font-size:14px;line-height:1.45}
+.tip .mini{flex-shrink:0}
+.c-chart{grid-column:1/-1;padding:24px 28px}
+.c-chart h4{margin:0}
+.chart-sum{font:400 12px var(--mono);color:var(--muted)}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .bar{fill:url(#barG);transition:opacity .3s}
+.chart .bar.un{fill:none;stroke:var(--red);stroke-width:1.5;stroke-dasharray:4 3}
+.chart .bar.zero{fill:rgba(236,230,216,.08)}
+.chart g:hover .bar{opacity:.8}
+.chart .lbl{font:400 11px 'IBM Plex Mono',monospace;fill:rgba(236,230,216,.5);text-anchor:middle}
+.chart .val{font:600 12px 'IBM Plex Mono',monospace;fill:#ECE6D8;text-anchor:middle}
+.chart .grid{stroke:rgba(236,230,216,.08)}
+.chart-empty{padding:30px 0;text-align:center;font:400 13px var(--mono);color:var(--muted)}
+.tbl td .mini.ghosty{background:transparent;border:1px solid var(--line2);color:var(--cream);margin-left:6px}
+.tbl td .mini.ghosty:hover{border-color:var(--y);color:var(--y)}
+.lbl-s{display:none}
+@media(max-width:900px){.lbl-l{display:none}.lbl-s{display:inline;font-size:16px;line-height:1}}
+.tbl tr.rc-row{cursor:pointer;transition:background .25s}
+.tbl tr.rc-row:hover td{background:rgba(255,212,0,.04)}
+.lang-btn{font:600 12px var(--mono);letter-spacing:.06em}
+.nav-r>.lang-btn{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:rgba(10,10,11,.4);backdrop-filter:blur(10px);color:var(--cream);opacity:0;pointer-events:none;transition:opacity .6s,color .3s,border-color .3s}
+.acc-ready .nav-r>.lang-btn{opacity:1;pointer-events:auto}
+.nav-r>.lang-btn:hover{color:var(--y);border-color:rgba(255,212,0,.5)}
+html.lang-out body{opacity:0;transition:opacity .25s}
+.cta.red{background:var(--red);color:#fff}
+.st-card{width:min(520px,100%)}
+.st-sec{padding:20px 0;border-top:1px solid var(--line)}
+.st-sec h5{margin:0 0 14px;font:600 15px var(--body)}
+.st-sec .cta{padding:13px 22px}
+.st-sec.danger h5{color:var(--red)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatches button{width:34px;height:34px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #101012;transition:transform .3s var(--ease),box-shadow .3s}
+.swatches button[aria-checked="true"]{box-shadow:0 0 0 3px #101012,0 0 0 5px var(--c);transform:scale(1.08)}
+.rc-card{width:min(460px,100%)}
+.rc{font:400 13px var(--mono)}
+.rc .rc-h{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:16px;border-bottom:1px dashed var(--line2)}
+.rc .rc-logo{font:900 22px var(--display);letter-spacing:-.04em}
+.rc .rc-logo i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--y);margin-right:6px}
+.rc .rc-no{text-align:right;color:var(--muted)}
+.rc .rc-no b{display:block;color:var(--cream);font-size:15px}
+.rc dl{display:grid;grid-template-columns:1fr auto;gap:8px 12px;margin:16px 0;padding-bottom:16px;border-bottom:1px dashed var(--line2)}
+.rc dt{color:var(--muted)}.rc dd{margin:0;text-align:right}
+.rc .rc-tot{display:flex;justify-content:space-between;align-items:baseline;font:900 28px var(--display);letter-spacing:-.03em}
+.rc .rc-st{display:inline-block;margin-top:14px;padding:5px 12px;border-radius:99px;font:600 12px var(--mono);border:1px solid currentColor}
+.rc .rc-st.ok{color:var(--y)}.rc .rc-st.no{color:var(--red)}
+.rc .rc-f{margin-top:16px;color:var(--muted);font-size:11px;line-height:1.5}
+.rc-act{margin-top:20px}
+.coin{position:fixed;left:0;top:0;z-index:80;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff7b0,#FFD400 45%,#b89200);box-shadow:0 0 14px rgba(255,212,0,.7);font:900 12px/22px var(--display);color:#6b5400;text-align:center}
+@media print{
+  body>*:not(#rcModal){display:none!important}
+  html,body{background:#fff!important;height:auto!important;overflow:visible!important}
+  #rcModal{position:static;display:block;padding:0}
+  #rcModal .modal-bg,#rcModal .x,#rcModal .rc-act{display:none!important}
+  #rcModal .modal-card{background:#fff!important;color:#000;border:0;box-shadow:none;max-height:none;width:100%;backdrop-filter:none;padding:0;opacity:1!important;transform:none!important}
+  .rc,.rc .rc-no b{color:#000}.rc dt,.rc .rc-no,.rc .rc-f{color:#555}
+  .rc .rc-st.ok{color:#000}
+}
+@media(max-width:900px){
+  .ava{width:52px;height:52px;font-size:22px}
+  .hello-row{gap:14px}
+  .cab-actions .snd-l{display:none}
+  .cab-actions{gap:6px}
+  .cab-actions .ghost.sm{padding:0 12px}
+  .tip{flex-wrap:wrap}
+  .c-chart{padding:20px}
+  .nav-snd,.nav-r>.lang-btn{width:40px;height:40px}
+  .cab-top .logo small{display:none}
+  .cab-actions .ghost.sm{height:38px;padding:0 11px;font-size:12px}
+  .cab-actions .snd-tog{padding:0 10px}
+  .rc-card{padding-top:58px}
+}
+@media(max-width:600px){
+  nav .logo small{display:none}
+  .nav-snd{display:none}
+  .nav-r{gap:8px}
+  .tbl table{min-width:0;font-size:12px}
+  .tbl th,.tbl td{padding:10px 6px}
+  .tbl table.inv th:nth-child(2),.tbl table.inv td:nth-child(2),.tbl table.inv th:nth-child(3),.tbl table.inv td:nth-child(3),
+  .tbl table.pay th:nth-child(3),.tbl table.pay td:nth-child(3){display:none}
+  .tbl td{white-space:nowrap}
+  .tbl td:last-child{text-align:right}
+  .tbl td .mini.ghosty{display:none}
+  .tbl td .mini{padding:6px 10px}
+  .tbl td .mini.ghosty{margin-left:4px}
+}
+
+/* ── телефон: робот-помощник в углу, большие номера секций ── */
+.bot-dock{display:none}
+@media(max-width:900px){
+  .bot-dock{display:block;position:fixed;right:14px;bottom:14px;z-index:43;width:118px;height:118px;border-radius:50%;border:1px solid rgba(255,212,0,.28);
+    background:radial-gradient(circle at 50% 40%,rgba(255,212,0,.16),rgba(14,14,16,.82) 62%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);opacity:0;transform:scale(.6) translateY(40px);pointer-events:none;
+    transition:opacity .5s var(--ease),transform .7s var(--ease);padding:0}
+  .docked .bot-dock{opacity:1;transform:none;pointer-events:auto}
+  .docked #gl{z-index:44}
+  .sec[data-n]::before{content:attr(data-n);position:absolute;right:calc(var(--pad) - 6px);top:calc(14vh - 30px);z-index:-1;pointer-events:none;
+    font:900 30vw/1 var(--display);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px rgba(255,212,0,.22)}
+  .h2{font-size:clamp(38px,11vw,64px)}
+  .label{color:var(--cream)}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;z-index:2;pointer-events:none;background:linear-gradient(to top,#0a0a0b 22%,rgba(10,10,11,.75) 55%,transparent)}
+}
+.robot-svg{display:block;position:absolute;left:50%;top:44%;z-index:2;width:min(46vw,380px);transform:translate(-50%,-50%);pointer-events:none}
+.gl .robot-svg{display:none}
+@media(max-width:900px){.robot-svg{width:min(78vw,340px)}}
+
+/* аварийный режим: сайт открывается без анимаций */
+.failsafe #loader,.failsafe .cursor{display:none!important}
+.failsafe body{overflow:auto!important}
+.failsafe .reveal,.failsafe [data-r],.failsafe .statement .w,.failsafe .receipt .ln,.failsafe .receipt .bal{opacity:1!important;transform:none!important}
+.failsafe .mega .line>span{transform:none!important}
+.failsafe .htech{height:auto!important;overflow:visible!important;padding-top:160px!important}
+.failsafe .htrack{flex-wrap:wrap!important;transform:none!important;height:auto!important}
+</style>
+</head>
+<body class="loading">
+
+<div class="backdrop"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<button class="bot-dock" type="button" aria-label="Робот"></button>
+<div class="grain"></div>
+<div id="progress"></div>
+<div class="cursor"><div class="ring"></div><div class="dot"></div></div>
+
+<div id="loader">
+  <canvas id="introCv" aria-hidden="true"></canvas>
+  <div class="intro-title">
+    <div class="it-kick"><span>A billing story by</span></div>
+    <h2 class="it-name" aria-label="Ayazhan"><span class="it-mask"><span class="ch"><span>A</span></span><span class="ch"><span>Y</span></span><span class="ch"><span>A</span></span><span class="ch"><span>Z</span></span><span class="ch"><span>H</span></span><span class="ch"><span>A</span></span><span class="ch"><span>N</span></span></span><i class="it-dot"></i><span class="it-shine" aria-hidden="true">AYAZHAN</span></h2>
+    <i class="it-line"></i>
+    <div class="it-sub"><span>Every tenge, counted</span><span>Beeline · 2026</span></div>
+  </div>
+  <button class="skip" type="button">Skip →</button>
+</div>
+
+<nav id="nav">
+  <a class="logo" href="#top" data-to="#top"><i></i>beeline<small>/billing</small></a>
+  <div class="links">
+    <a href="#tariffs" data-to="#tariffs"><span data-t="Тарифтер">Тарифтер</span></a>
+    <a href="#invoice" data-to="#invoice"><span data-t="Шот">Шот</span></a>
+    <a href="#demo" data-to="#demo"><span data-t="Демо">Демо</span></a>
+    <a href="#system" data-to="#system"><span data-t="Жүйе">Жүйе</span></a>
+  </div>
+  <div class="nav-r">
+    <button class="lang-btn" type="button" data-lang aria-label="Тіл / Язык: ҚАЗ ⇄ RU">RU</button>
+    <button class="snd-tog nav-snd" type="button" aria-pressed="false" aria-label="Робот дыбыстары"><i class="snd-ic" aria-hidden="true"></i></button>
+    <button class="acc-btn" id="accBtn" type="button" aria-label="Кіру немесе тіркелу"><i></i><span id="accLabel">Кіру</span></button>
+    <button class="menu-btn" id="menuOpen" aria-label="Мәзірді ашу">Мәзір <b></b></button>
+  </div>
+</nav>
+
+<div id="menu" aria-hidden="true">
+  <button class="close" id="menuClose">Жабу ✕</button>
+  <ol>
+    <li><a href="#about" data-to="#about">Жоба туралы</a></li>
+    <li><a href="#tariffs" data-to="#tariffs">Тарифтер</a></li>
+    <li><a href="#invoice" data-to="#invoice">Шот қалай есептеледі</a></li>
+    <li><a href="#demo" data-to="#demo">Демо</a></li>
+    <li><a href="#system" data-to="#system">Жүйе ішінен</a></li>
+    <li><a href="#errors" data-to="#errors">Қателерден қорғау</a></li>
+    <li><a href="#tech" data-to="#tech">Технологиялар</a></li>
+    <li><a href="#final" data-to="#final">Қорытынды</a></li>
+    <li><a href="#cabinet" data-cab="1" class="y">Жеке кабинет</a></li>
+  </ol>
+</div>
+
+<main>
+  <!-- ═══ ГЕРОЙ ═══ -->
+  <section class="hero" id="top" data-pose="hero">
+    <div class="hero-meta reveal"><span>Beeline Kazakhstan — <b>2026</b></span><span class="poke">( Роботты басып көріңіз )</span></div>
+    <h1 class="mega" id="title"><span class="line"><span>BILLING</span></span></h1>
+    <svg class="robot-svg" viewBox="0 0 400 470" aria-hidden="true">
+      <defs>
+        <radialGradient id="rgEye" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#FFF6C4"/><stop offset=".55" stop-color="#FFE45C"/><stop offset="1" stop-color="#FFC400"/></radialGradient>
+        <linearGradient id="rgShell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2c30"/><stop offset="1" stop-color="#0e0e10"/></linearGradient>
+        <filter id="rgGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <line x1="232" y1="82" x2="252" y2="26" stroke="#4a4a50" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="254" cy="22" r="13" fill="#FFD400" filter="url(#rgGlow)"/>
+      <rect x="16" y="150" width="36" height="104" rx="16" fill="#141416" stroke="#3a3a3e"/><rect x="21" y="164" width="7" height="76" rx="3.5" fill="#FFD400"/>
+      <rect x="348" y="150" width="36" height="104" rx="16" fill="#141416" stroke="#3a3a3e"/><rect x="372" y="164" width="7" height="76" rx="3.5" fill="#FFD400"/>
+      <rect x="40" y="82" width="320" height="262" rx="74" fill="url(#rgShell)" stroke="#3a3a3e" stroke-width="2"/>
+      <rect x="64" y="106" width="272" height="214" rx="60" fill="#2c2c30"/>
+      <rect x="74" y="116" width="252" height="194" rx="52" fill="#070705"/>
+      <ellipse cx="128" cy="232" rx="26" ry="12" fill="#FF8C3C" opacity=".35"/><ellipse cx="272" cy="232" rx="26" ry="12" fill="#FF8C3C" opacity=".35"/>
+      <rect x="138" y="150" width="42" height="58" rx="21" fill="url(#rgEye)" filter="url(#rgGlow)"/>
+      <rect x="220" y="150" width="42" height="58" rx="21" fill="url(#rgEye)" filter="url(#rgGlow)"/>
+      <circle cx="152" cy="166" r="7" fill="#fff"/><circle cx="234" cy="166" r="7" fill="#fff"/>
+      <path d="M186 226 q14 13 28 0" stroke="#FFE45C" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <text x="200" y="278" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="17" font-weight="600" fill="#FFE14D">СӘЛЕМ, АЯЖАН!</text>
+      <rect x="174" y="344" width="52" height="44" rx="6" fill="#3b3b40"/>
+      <rect x="166" y="352" width="68" height="8" rx="4" fill="#202024"/><rect x="166" y="368" width="68" height="8" rx="4" fill="#202024"/>
+      <path d="M48 470 Q52 396 128 386 L272 386 Q348 396 352 470 Z" fill="#141416"/>
+      <circle cx="200" cy="440" r="13" fill="none" stroke="#FFD400" stroke-width="4"/>
+    </svg>
+    <div class="hero-bottom">
+      <div class="reveal">
+        <p class="tagline">Тарифтен төлемге дейін — <em>бір жүйеде.</em></p>
+        <div class="cta-row"><a class="cta" href="#demo" data-to="#demo" data-magnet>Есептеп көру <span class="arr">→</span></a><a class="ghost pill" href="#cabinet" data-cab="1">Жеке кабинет</a></div>
+      </div>
+      <div class="stats reveal">
+        <div class="stat"><span>Тарифтер</span><b>03</b></div>
+        <div class="stat"><span>Интернет</span><b>100 ₸ / GB</b></div>
+        <div class="stat"><span>Қоңырау</span><b>10 ₸ / мин</b></div>
+      </div>
+    </div>
+    <div class="marquee"><div class="track" id="mq"></div></div>
+  </section>
+
+  <!-- ═══ 01 ЖОБА ТУРАЛЫ ═══ -->
+  <section class="sec" id="about" data-pose="about">
+    <div class="wrap">
+      <div class="label">01 — Жоба туралы</div>
+      <p class="statement" id="statement">Сіз ай сайын қанша төлейтініңізді нақты білесіз бе? Тариф, гигабайт, минут, қосымша қызмет — бәрі *бір *шотқа жиналады. Біздің жүйе оны сіз үшін есептейді.</p>
+
+      <div class="steps">
+        <div class="step" data-r><i>01</i><h3>Тіркеу</h3><p>Абоненттің аты, нөмірі және тарифі</p></div>
+        <div class="step" data-r><i>02</i><h3>Пайдалану</h3><p>Интернет гигабайттары мен минуттар</p></div>
+        <div class="step" data-r><i>03</i><h3>Шот</h3><p>Автоматты түрде есептеледі</p></div>
+        <div class="step" data-r><i>04</i><h3>Төлем</h3><p>Баланс бірден жаңарады</p></div>
+      </div>
+
+      <div class="why">
+        <h3>Неге бұл жоба керек?</h3>
+        <ul class="probs" id="probs">
+          <li><span class="t">Қолмен есептеу</span><small>қателер көп болады</small></li>
+          <li><span class="t">Түсініксіз шот</span><small>абонент ашық есепті көрмейді</small></li>
+          <li><span class="t">Төлем мен баланс бөлек</span><small>бір жерде болуы керек</small></li>
+          <li class="sol"><span class="t">Шешім — автоматты биллинг</span><small>тіркеуден төлемге дейін</small></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 02 ТАРИФТЕР ═══ -->
+  <section class="sec" id="tariffs" data-pose="tariffs">
+    <div class="tar-head">
+      <div class="wrap">
+        <div class="label">02 — Тарифтер</div>
+        <h2 class="h2" data-r>Үш тариф<span class="y">.</span><br>Бір жүйе<span class="y">.</span></h2>
+        <p class="lead" data-r>Әр абонентке — өз пакеті. Лимиттен асса, жүйе қосымша ақыны <b>өзі есептейді</b>.</p>
+      </div>
+    </div>
+    <div class="tar-wide">
+    <div class="cards">
+      <article class="card glass" data-tariff="Lite" data-r>
+        <div class="top"><span>01</span><span>Жеңіл бастау</span></div>
+        <div class="name">Beeline Lite</div><div class="sub">Аз қолданатындарға</div>
+        <div class="price">1 500<small>₸ / ай</small></div>
+        <ul><li><span>Интернет</span><b>5 GB</b></li><li><span>Қоңырау</span><b>100 мин</b></li></ul>
+      </article>
+      <article class="card glass" data-tariff="Standard" data-r>
+        <div class="top"><span>02</span><span>Күнделікті таңдау</span></div>
+        <div class="name">Beeline Standard</div><div class="sub">Баланс пен мүмкіндік</div>
+        <div class="price">3 000<small>₸ / ай</small></div>
+        <ul><li><span>Интернет</span><b>10 GB</b></li><li><span>Қоңырау</span><b>200 мин</b></li></ul>
+      </article>
+      <article class="card glass pro" data-tariff="Premium" data-r>
+        <div class="top"><span>03</span><span class="badge">Максимум</span></div>
+        <div class="name">Beeline Premium</div><div class="sub">Ең көп мүмкіндік</div>
+        <div class="price">5 000<small>₸ / ай</small></div>
+        <ul><li><span>Интернет</span><b>20 GB</b></li><li><span>Қоңырау</span><b>500 мин</b></li></ul>
+      </article>
+    </div>
+    <div class="over" data-r>
+      <div><span>Лимиттен тыс интернет</span><b>100 ₸ / GB</b></div>
+      <div><span>Лимиттен тыс қоңырау</span><b>10 ₸ / мин</b></div>
+      <div><span>Extra Internet қызметі</span><b>1 000 ₸</b></div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ═══ 03 ШОТ ═══ -->
+  <section class="sec invoice" id="invoice" data-pose="invoice">
+    <div class="wrap" style="width:100%">
+      <div class="inv-grid">
+        <div>
+          <div class="label">03 — Шот</div>
+          <h2 class="h2">Шот қалай<br>есептеледі<span class="y">?</span></h2>
+          <p class="lead">Мысал: <b>Аяжан</b> — Premium тарифі, айына <b>25 GB</b> интернет және <b>550 минут</b> жұмсаған.</p>
+          <div class="inv-hint">Айналдырыңыз — <b>робот санап береді</b><div class="inv-bar"><i id="invBar"></i></div></div>
+        </div>
+        <div class="receipt" id="receipt">
+          <div class="rh"><b>beeline</b><span>INV-0001</span></div>
+          <div class="meta"><span>Абонент <b>Аяжан</b></span><span>Нөмір <b>8 700 123 45 67</b></span><span>Тариф <b>Premium</b></span></div>
+          <div class="ln"><span>Тариф «Beeline Premium»<small>айлық төлем</small></span><b>5 000 ₸</b></div>
+          <div class="ln"><span>Интернет лимиттен тыс<small>5 GB × 100 ₸</small></span><b>500 ₸</b></div>
+          <div class="ln"><span>Минут лимиттен тыс<small>50 мин × 10 ₸</small></span><b>500 ₸</b></div>
+          <div class="ln"><span>Extra Internet<small>қосымша қызмет</small></span><b>1 000 ₸</b></div>
+          <div class="tot" id="rTotalRow"><span>Барлығы</span><b id="rTotal">7 000 ₸</b></div>
+          <div class="bal" id="rBal"><span>Баланс</span><span><s>10 000 ₸</s> → <b>3 000 ₸</b></span></div>
+          <div class="stamp" id="stamp">ТӨЛЕНДІ ✓</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 04 ДЕМО ═══ -->
+  <section class="sec" id="demo" data-pose="demo">
+    <div class="wrap">
+      <div class="label">04 — Демо</div>
+      <h2 class="h2" data-r>Өзіңіз байқап<br>көріңіз<span class="y">.</span></h2>
+      <p class="lead" data-r>Тарифті таңдаңыз, интернет пен минутты жылжытыңыз — шот бірден қайта есептеледі. Лимиттен асса, робот <b>таң қалады</b>.</p>
+
+      <div class="demo-grid">
+        <div class="panel glass" data-r>
+          <h4>Абонент</h4>
+          <div class="ctl two"><input class="txt" id="dName" value="Аяжан" maxlength="24" aria-label="Абонент аты" placeholder="Аты"><input class="txt" id="dPhone" value="87001234567" inputmode="numeric" maxlength="11" aria-label="Телефон нөмірі" placeholder="87001234567"></div>
+          <div class="ctl"><button class="ghost wide" id="dReg">Тіркеу <small id="dSubs">subscribers.csv · 1 жазба</small></button></div>
+          <div class="ctl"><div class="row"><span>Тариф</span></div>
+            <div class="seg" id="dTariff"><button data-t="Lite">Lite</button><button data-t="Standard">Standard</button><button data-t="Premium" class="on">Premium</button></div></div>
+          <div class="ctl"><div class="row"><span>Интернет</span><b id="dGbV">25 GB</b></div><input type="range" id="dGb" min="0" max="40" value="25" aria-label="Интернет GB"></div>
+          <div class="ctl"><div class="row"><span>Қоңырау</span><b id="dMinV">550 мин</b></div><input type="range" id="dMin" min="0" max="1000" step="10" value="550" aria-label="Минуттар"></div>
+          <div class="ctl"><button class="tog on" id="dExtra"><span>Extra Internet<small>+1 000 ₸</small></span><i></i></button></div>
+          <div class="ctl" style="margin:0"><div class="row"><span>Баланс</span><b id="dBalV">10 000 ₸</b></div><input type="range" id="dBal" min="0" max="20000" step="10" value="10000" aria-label="Баланс"></div>
+        </div>
+
+        <div class="panel glass" data-r>
+          <h4 id="dTitle">Аяжан — шот</h4>
+          <div class="rings">
+            <div class="ring" id="rGb"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52"/></svg><div class="c"><b>25</b><small>/ 20 GB</small></div></div>
+            <div class="ring" id="rMin"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52"/></svg><div class="c"><b>550</b><small>/ 500 мин</small></div></div>
+          </div>
+          <div class="bill" id="dBill"></div>
+          <div class="total"><span>Барлығы</span><b id="dTotal">7 000 ₸</b></div>
+          <div class="balrow"><span>Баланс: <b id="dBalNow" style="color:var(--cream)">10 000 ₸</b></span><span class="status" id="dStatus">Төленбеген</span></div>
+          <div class="actions"><button class="cta y" id="dPay">Төлеу <span class="arr">→</span></button><button class="ghost" id="dReset">Қайта</button></div>
+          <div class="msg" id="dMsg" role="status"></div>
+        </div>
+      </div>
+      <div class="hist glass" data-r>
+        <div class="hist-h"><span class="fn">data/invoices.csv</span><small>Әр төлемнен кейін жаңа жол қосылады</small></div>
+        <table><thead><tr><th>id</th><th>date</th><th>phone</th><th>total</th><th>status</th></tr></thead><tbody id="dHist"><tr class="empty"><td colspan="5">Әзірге шот жоқ — «Төлеу» батырмасын басыңыз</td></tr></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 05 ЖҮЙЕ ═══ -->
+  <section class="sec" id="system" data-pose="system">
+    <div class="wrap">
+      <div class="label">05 — Жүйе ішінен</div>
+      <h2 class="h2" data-r>Жүйе қалай<br>құрылған<span class="y">?</span></h2>
+      <p class="lead" data-r>Java 21 тілінде жазылған. Негізгі логика — <b>BillingService</b>, деректерді <b>FileManager</b> CSV файлдарына сақтайды.</p>
+
+      <div class="flow" data-r>
+        <div class="node y"><b>Main</b><small>мәзір</small></div><div class="arrow"></div>
+        <div class="node"><b>BillingService</b><small>есеп пен төлем</small></div><div class="arrow"></div>
+        <div class="node"><b>FileManager</b><small>CSV сақтау</small></div><div class="arrow"></div>
+        <div class="node y"><b>data/*.csv</b><small>деректер</small></div>
+      </div>
+
+      <h3 class="sub-h">Класстар</h3>
+      <div class="classes" data-r>
+        <span>Subscriber</span><span>Tariff</span><span>AddOnService</span><span>PlanItem</span><span>Usage</span><span>Balance</span><span>Invoice</span><span>InsufficientFundsException</span>
+      </div>
+
+      <h3 class="sub-h">Жобадағы ООП</h3>
+      <ol class="oop">
+        <li data-r><b>Полиморфизм</b><code>Tariff, AddOnService → PlanItem</code></li>
+        <li data-r><b>Generics</b><code>choose&lt;T extends PlanItem&gt;</code></li>
+        <li data-r><b>Exceptions</b><code>InsufficientFundsException</code></li>
+        <li data-r><b>Коллекциялар</b><code>ArrayList · HashMap</code></li>
+        <li data-r><b>Файлдармен жұмыс</b><code>java.nio.file</code></li>
+      </ol>
+
+      <h3 class="sub-h">Деректер қайда сақталады?</h3>
+      <div class="files">
+        <div class="file glass" data-r><div class="fn">data/subscribers.csv</div><p>name, phone, tariff, balance, internetGB, minutes, services, paid</p></div>
+        <div class="file glass" data-r><div class="fn">data/invoices.csv</div><p>id, date, phone, total, status</p></div>
+      </div>
+      <p class="note" data-r>Әрбір әрекеттен кейін деректер <b>автоматты түрде сақталады</b>. HashMap нөмір бойынша абонентті бірден табады.</p>
+    </div>
+  </section>
+
+  <!-- ═══ 06 ҚАТЕЛЕР ═══ -->
+  <section class="sec" id="errors" data-pose="errors">
+    <div class="wrap">
+      <div class="label">06 — Қауіпсіздік</div>
+      <h2 class="h2" data-r>Қателерден<br>қорғау<span class="y">.</span></h2>
+      <p class="lead" data-r>Жүйе қате әрекетті алдын ала тоқтатады. Картаны басыңыз — робот не болатынын көрсетеді. Демода өзіңіз де байқап көре аласыз.</p>
+      <div class="errs">
+        <div class="err glass" data-err="DUPLICATE" data-r><i>01</i><h3>Нөмір бұрын тіркелген</h3><p>Бір нөмірді қайта тіркеуге болмайды</p><div class="term">Бұл нөмір тіркелген</div></div>
+        <div class="err glass" data-err="NOT FOUND" data-r><i>02</i><h3>Абонент табылмады</h3><p>Қате нөмір енгізілсе, жүйе ескертеді</p><div class="term">Абонент табылмады</div></div>
+        <div class="err glass" data-err="INVALID" data-r><i>03</i><h3>Теріс GB немесе минут</h3><p>Мұндай мәндер қабылданбайды</p><div class="term">Мән теріс болмауы керек</div></div>
+        <div class="err glass" data-err="NO FUNDS" data-r><i>04</i><h3>Қаражат жетпейді</h3><p>Төлем орындалмайды, баланс өзгермейді</p><div class="term">InsufficientFundsException</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 07 ТЕХНОЛОГИЯЛАР + БОЛАШАҚ ═══ -->
+  <section class="htech" id="tech" data-pose="tech">
+    <div class="label">07 — Технологиялар және болашақ</div>
+    <div class="htrack" id="htrack">
+      <div class="hp big"><h3>Stack<span style="color:var(--cream)">.</span></h3><p>Жоба немен жасалды →</p></div>
+      <div class="hp"><i>01</i><h3>Java 21</h3><p>Негізгі тіл — бүкіл логика</p></div>
+      <div class="hp"><i>02</i><h3>Maven</h3><p>pom.xml арқылы жинау</p></div>
+      <div class="hp"><i>03</i><h3>VS Code</h3><p>Әзірлеу ортасы</p></div>
+      <div class="hp"><i>04</i><h3>HTML<br>CSS · JS</h3><p>Сайт және демо</p></div>
+      <div class="hp big"><h3>Келесі<span style="color:var(--cream)">→</span></h3><p>Болашақ жоспарлары</p></div>
+      <div class="hp fut"><i>01</i><h3>REST API</h3><p>Java бэкенд + сайт</p></div>
+      <div class="hp fut"><i>02</i><h3>MySQL</h3><p>CSV орнына дерекқор</p></div>
+      <div class="hp fut"><i>03</i><h3>Мобильді<br>қолданба</h3><p>Android және iOS</p></div>
+      <div class="hp fut"><i>04</i><h3>Нақты<br>тарифтер</h3><p>Beeline деректерімен</p></div>
+      <div class="hp end"></div>
+    </div>
+  </section>
+
+  <!-- ═══ 08 ҚОРЫТЫНДЫ ═══ -->
+  <section class="sec" id="wins" data-pose="wins">
+    <div class="wrap" style="max-width:none">
+      <div class="label">08 — Қорытынды</div>
+      <ul class="wins">
+        <li data-r><b>Қарапайым.</b><span>Үш қадамда тіркелу</span></li>
+        <li data-r><b>Түсінікті.</b><span>Сақиналар лимитті көрсетеді</span></li>
+        <li data-r><b>Дәл.</b><span>Шот автоматты есептеледі</span></li>
+        <li data-r><b>Қауіпсіз.</b><span>Нөмір мен сома тексеріледі</span></li>
+      </ul>
+      <p class="big-q" data-r>Тіркеуден төлемге дейінгі толық цикл — <em>автоматты.</em></p>
+    </div>
+  </section>
+
+  <section class="finale" id="final" data-pose="final">
+    <h2 class="mega" id="thanks"><span class="line"><span>РАХМЕТ</span></span></h2>
+    <div class="fin-bottom">
+      <p class="tagline" style="margin:0">Көргеніңе рахмет,<br><em>Аяжан!</em></p>
+      <div class="cta-row"><a class="ghost pill" href="#cabinet" data-cab="register">Тіркелу</a><a class="cta" href="#top" data-to="#top" data-magnet>Жоғары <span class="arr">↑</span></a></div>
+    </div>
+    <footer><span>Beeline Billing System — <b>2026</b> · оқу жобасы</span><span>Java 21 · Maven · HTML · CSS · JS</span></footer>
+  </section>
+</main>
+
+<!-- ═══ КІРУ / ТІРКЕЛУ ═══ -->
+<div id="auth" class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle" hidden>
+  <div class="modal-bg" data-close></div>
+  <div class="modal-card glass">
+    <button class="x" type="button" data-close aria-label="Жабу">✕</button>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="login" class="on" aria-selected="true">Кіру</button>
+      <button type="button" role="tab" data-tab="register" aria-selected="false">Тіркелу</button>
+    </div>
+    <h3 id="authTitle">Қош келдіңіз</h3>
+    <p class="sub" id="authSub">Жеке кабинетке кіру</p>
+    <form id="authForm" novalidate>
+      <label class="fld reg-only"><span>Атыңыз</span><input class="txt" name="name" autocomplete="given-name" maxlength="40" placeholder="Аяжан"></label>
+      <label class="fld"><span>Телефон нөмірі</span><input class="txt" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" placeholder="8 700 123 45 67"></label>
+      <label class="fld"><span>Құпиясөз</span>
+        <span class="pw"><input class="txt" name="password" type="password" autocomplete="current-password" maxlength="64" placeholder="••••••••"><button type="button" class="eye" id="pwEye">көрсету</button></span>
+      </label>
+      <div class="fld reg-only"><span>Тариф</span>
+        <div class="seg" id="regTariff"><button type="button" data-t="LITE">Lite</button><button type="button" data-t="STANDARD" class="on">Standard</button><button type="button" data-t="PREMIUM">Premium</button></div>
+      </div>
+      <p class="hint reg-only">Құпиясөз: кемінде 8 таңба, әріп пен сан</p>
+      <details class="fld reg-only secq"><summary>+ Құпия сұрақ <small>(құпиясөзді ұмытсаңыз керек)</small></summary>
+        <select class="txt" name="secretQuestion" aria-label="Құпия сұрақ"><option>Сүйікті түсіңіз?</option><option>Туған қалаңыз?</option><option>Алғашқы мұғаліміңіздің аты?</option><option>Үй жануарыңыздың аты?</option><option>Сүйікті тағамыңыз?</option></select>
+        <input class="txt" name="secretAnswer" maxlength="60" autocomplete="off" placeholder="Жауабыңыз" aria-label="Құпия сұраққа жауап">
+      </details>
+      <div class="msg err" id="authMsg" role="alert"></div>
+      <button class="cta y wide" type="submit" id="authSubmit"><span>Кіру</span><i class="arr">→</i></button>
+    </form>
+    <button class="link-btn" type="button" id="forgotBtn">Құпиясөзді ұмыттыңыз ба?</button>
+    <form id="forgotForm" class="forgot-only" novalidate>
+      <label class="fld"><span>Телефон нөмірі</span><input class="txt" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" placeholder="8 700 123 45 67"></label>
+      <div id="fgStep2" hidden>
+        <p class="fg-q"><small>Құпия сұрақ</small><b id="fgQ"></b></p>
+        <label class="fld"><span>Жауап</span><input class="txt" name="answer" maxlength="60" autocomplete="off"></label>
+        <label class="fld"><span>Жаңа құпиясөз</span><input class="txt" name="newPassword" type="password" autocomplete="new-password" maxlength="64" placeholder="••••••••"></label>
+        <p class="hint">Кемінде 8 таңба, әріп пен сан</p>
+      </div>
+      <div class="msg err" id="fgMsg" role="alert"></div>
+      <button class="cta y wide" type="submit" id="fgSubmit"><span>Жалғастыру</span><i class="arr">→</i></button>
+      <button class="link-btn" type="button" id="fgBack">← Кіруге оралу</button>
+    </form>
+    <button class="demo-fill" type="button" id="demoFill"><b>Демо-аккаунт</b> Аяжан · 8 700 123 45 67 · Ayazhan2026</button>
+    <p class="mode-note" id="modeNote"></p>
+  </div>
+</div>
+
+<!-- ═══ ЖЕКЕ КАБИНЕТ ═══ -->
+<div id="cab" role="dialog" aria-modal="true" aria-label="Жеке кабинет" data-lenis-prevent hidden>
+  <header class="cab-top">
+    <span class="logo"><i></i>beeline<small>/кабинет</small></span>
+    <div class="cab-actions">
+      <button class="ghost sm snd-tog" type="button" aria-pressed="false" aria-label="Робот дыбыстары"><i class="snd-ic" aria-hidden="true"></i><span class="snd-l">Дыбыс</span></button>
+      <button class="ghost sm lang-btn" type="button" data-lang aria-label="Тіл / Язык: ҚАЗ ⇄ RU">RU</button>
+      <button class="ghost sm" type="button" id="cabSettings" aria-label="Баптаулар"><span class="lbl-l">Баптаулар</span><span class="lbl-s" aria-hidden="true">⚙</span></button>
+      <button class="ghost sm" type="button" id="cabLogout">Шығу</button>
+      <button class="ghost sm" type="button" id="cabClose" aria-label="Сайтқа оралу">←<span class="lbl-l"> Сайтқа</span></button>
+    </div>
+  </header>
+  <div class="cab-wrap">
+    <section class="cab-hello">
+      <div class="label">Жеке кабинет</div>
+      <div class="hello-row"><button class="ava" type="button" id="cAva" aria-label="Профиль баптаулары"><span>А</span></button>
+      <h2 class="h2">Сәлем, <span class="y" id="cName">—</span></h2></div>
+      <p class="cab-meta"><span id="cPhone"></span><i>·</i><span id="cTariff"></span><i>·</i><span id="cSince"></span></p>
+      <p class="alert" id="cUnpaid" hidden></p>
+      <div class="tip" id="cTip" hidden><i class="tip-ic" aria-hidden="true"><b></b><b></b></i><div class="tip-t"><small>Робот кеңесі</small><p id="cTipText"></p></div><button class="mini" type="button" id="cTipAct" hidden></button></div>
+    </section>
+    <div class="cab-grid">
+      <article class="glass panel c-bal">
+        <h4>Баланс</h4>
+        <div class="big" id="cBal">0 ₸</div>
+        <div class="chips" id="topChips"><button type="button" data-a="1000">+1 000</button><button type="button" data-a="2000">+2 000</button><button type="button" data-a="5000">+5 000</button><button type="button" data-a="10000">+10 000</button></div>
+        <form class="row-in" id="topForm"><input class="txt" id="topAmt" inputmode="numeric" placeholder="Басқа сома, ₸" aria-label="Толтыру сомасы"><button class="cta y" type="submit">Толтыру</button></form>
+      </article>
+      <article class="glass panel c-use">
+        <h4>Ағымдағы кезең</h4>
+        <div class="rings">
+          <div class="ring" id="cRgGb"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div class="c"><b>0</b><small>/ 0 GB</small></div></div>
+          <div class="ring" id="cRgMin"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div class="c"><b>0</b><small>/ 0 мин</small></div></div>
+        </div>
+        <div class="sim"><span>Пайдалануды симуляциялау</span>
+          <div class="chips" id="simChips"><button type="button" data-gb="1">+1 GB</button><button type="button" data-gb="5">+5 GB</button><button type="button" data-min="10">+10 мин</button><button type="button" data-min="100">+100 мин</button></div>
+        </div>
+      </article>
+      <article class="glass panel c-bill">
+        <h4>Келесі шот</h4>
+        <div class="bill" id="cBill"></div>
+        <div class="total"><span>Барлығы</span><b id="cTotal">0 ₸</b></div>
+        <button class="cta y wide" type="button" id="cPay"><span>Шот шығару және төлеу</span><i class="arr">→</i></button>
+      </article>
+      <article class="glass panel c-tar">
+        <h4>Тариф</h4>
+        <div class="tar-list" id="cTars"></div>
+        <button class="tog" type="button" id="cExtra" aria-pressed="false"><span>Extra Internet<small>+5 GB · 1 000 ₸ / ай</small></span><i></i></button>
+      </article>
+      <article class="glass panel c-chart">
+        <div class="hist-h"><h4>Шығындар · соңғы 6 ай</h4><span class="chart-sum" id="cChartSum"></span></div>
+        <div class="chart" id="cChart" role="img" aria-label="Ай сайынғы шығындар диаграммасы"></div>
+      </article>
+      <article class="glass panel c-hist">
+        <div class="hist-h">
+          <div class="tabs sm" role="tablist"><button type="button" role="tab" data-h="inv" class="on" aria-selected="true">Шоттар</button><button type="button" role="tab" data-h="pay" aria-selected="false">Төлемдер</button></div>
+          <button class="ghost sm" type="button" id="cCsv">invoices.csv ↓</button>
+        </div>
+        <div class="tbl" id="cHist"></div>
+      </article>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ЧЕК ═══ -->
+<div id="rcModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="rcTitle" hidden>
+  <div class="modal-bg" data-close></div>
+  <div class="modal-card glass rc-card">
+    <button class="x" type="button" data-close aria-label="Жабу">✕</button>
+    <div class="rc" id="rcBody"></div>
+    <div class="rc-act"><button class="cta y wide" type="button" id="rcPrint"><span>Басып шығару / PDF</span><i class="arr">↓</i></button></div>
+  </div>
+</div>
+
+<!-- ═══ БАПТАУЛАР ═══ -->
+<div id="settings" class="modal" role="dialog" aria-modal="true" aria-labelledby="stTitle" hidden>
+  <div class="modal-bg" data-close></div>
+  <div class="modal-card glass st-card">
+    <button class="x" type="button" data-close aria-label="Жабу">✕</button>
+    <h3 id="stTitle">Баптаулар</h3>
+    <p class="sub">Профиль, қауіпсіздік және дыбыс</p>
+    <form class="st-sec" id="stProfile" novalidate>
+      <h5>Профиль</h5>
+      <label class="fld"><span>Атыңыз</span><input class="txt" name="name" maxlength="40" autocomplete="given-name"></label>
+      <div class="fld"><span>Аватар түсі</span><div class="swatches" id="stColors" role="radiogroup" aria-label="Аватар түсі"></div></div>
+      <button class="cta y" type="submit"><span>Сақтау</span></button>
+    </form>
+    <form class="st-sec" id="stPass" novalidate>
+      <h5>Құпиясөзді ауыстыру</h5>
+      <label class="fld"><span>Қазіргі құпиясөз</span><input class="txt" name="oldPassword" type="password" autocomplete="current-password" maxlength="64"></label>
+      <label class="fld"><span>Жаңа құпиясөз</span><input class="txt" name="newPassword" type="password" autocomplete="new-password" maxlength="64"></label>
+      <p class="hint">Кемінде 8 таңба, әріп пен сан. Басқа құрылғылардағы кіру жабылады.</p>
+      <button class="cta y" type="submit"><span>Ауыстыру</span></button>
+    </form>
+    <form class="st-sec" id="stSecret" novalidate>
+      <h5>Құпия сұрақ</h5>
+      <p class="hint" id="stSecretNow"></p>
+      <label class="fld"><span>Сұрақ</span><select class="txt" name="question"><option>Сүйікті түсіңіз?</option><option>Туған қалаңыз?</option><option>Алғашқы мұғаліміңіздің аты?</option><option>Үй жануарыңыздың аты?</option><option>Сүйікті тағамыңыз?</option></select></label>
+      <label class="fld"><span>Жауап</span><input class="txt" name="answer" maxlength="60" autocomplete="off"></label>
+      <label class="fld"><span>Құпиясөз (растау үшін)</span><input class="txt" name="password" type="password" autocomplete="current-password" maxlength="64"></label>
+      <button class="cta y" type="submit"><span>Сақтау</span></button>
+    </form>
+    <div class="st-sec">
+      <h5>Дыбыс</h5>
+      <button class="tog snd-tog" type="button" aria-pressed="false"><span>Робот дыбыстары<small>Әдепкі бойынша өшірулі</small></span><i></i></button>
+    </div>
+    <form class="st-sec danger" id="stDelete" novalidate>
+      <h5>Аккаунтты өшіру</h5>
+      <p class="hint">Шоттар, төлемдер және профиль толық өшіріледі. Қайтару мүмкін емес.</p>
+      <label class="fld"><span>Құпиясөз</span><input class="txt" name="password" type="password" autocomplete="current-password" maxlength="64"></label>
+      <button class="cta red" type="submit"><span>Аккаунтты өшіру</span></button>
+    </form>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
